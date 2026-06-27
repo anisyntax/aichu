@@ -1,0 +1,320 @@
+<title>Aicha — J'attends</title>
+<meta name="description" content="Un compte à rebours pour le jour où tu reviendras me parler.">
+
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:           #06080F;
+  --rose:         #C85571;
+  --amber:        #C4895A;
+  --text:         #F0EAF8;
+  --muted:        #6E6385;
+  --glow-rose:    rgba(200, 85, 113, 0.18);
+  --glow-amber:   rgba(196, 137, 90, 0.45);
+}
+
+html {
+  background: var(--bg);
+  height: 100%;
+}
+
+body {
+  min-height: 100%;
+  color: var(--text);
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  overflow-x: hidden;
+  overflow-y: auto;
+  position: relative;
+}
+
+canvas#sky {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.orb {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -52%);
+  width: min(80vw, 560px);
+  height: min(80vw, 560px);
+  border-radius: 50%;
+  background: radial-gradient(circle at center,
+    rgba(200, 85, 113, 0.10) 0%,
+    rgba(200, 85, 113, 0.04) 40%,
+    transparent 70%
+  );
+  z-index: 0;
+  pointer-events: none;
+}
+
+main {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 3rem 1.5rem 4rem;
+  text-align: center;
+}
+
+.eyebrow {
+  font-size: 0.68rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 2.8rem;
+}
+
+.name {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(4.5rem, 18vw, 10rem);
+  font-weight: 400;
+  line-height: 0.9;
+  letter-spacing: -0.03em;
+  color: var(--text);
+  text-wrap: balance;
+  text-shadow:
+    0 0 40px rgba(200, 85, 113, 0.45),
+    0 0 100px rgba(200, 85, 113, 0.18);
+  margin-bottom: 1.1rem;
+}
+
+.subtitle {
+  font-size: clamp(0.8rem, 2.5vw, 1rem);
+  color: var(--muted);
+  font-style: italic;
+  letter-spacing: 0.03em;
+  max-width: 34ch;
+  line-height: 1.6;
+  text-wrap: balance;
+  margin-bottom: 3.8rem;
+}
+
+/* ── countdown ── */
+.countdown {
+  display: flex;
+  align-items: flex-start;
+  gap: clamp(0.6rem, 3vw, 2.2rem);
+  margin-bottom: 3.8rem;
+}
+
+.unit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.num {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(2.8rem, 10vw, 5.5rem);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  color: var(--amber);
+  text-shadow: 0 0 28px var(--glow-amber);
+  display: block;
+  min-width: 2.1ch;
+}
+
+.unit-label {
+  font-size: 0.6rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.sep {
+  font-family: Georgia, serif;
+  font-size: clamp(2rem, 7vw, 4rem);
+  color: var(--muted);
+  opacity: 0.35;
+  line-height: 1;
+  align-self: center;
+  margin-top: -0.6rem;
+}
+
+/* ── message ── */
+.message {
+  font-size: clamp(0.8rem, 2vw, 0.9rem);
+  color: var(--muted);
+  font-style: italic;
+  line-height: 1.9;
+  max-width: 30ch;
+  text-wrap: balance;
+  margin-bottom: 2rem;
+}
+
+/* ── heart ── */
+.heart {
+  display: inline-block;
+  font-size: 1.1rem;
+  color: var(--rose);
+  animation: pulse 2.4s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { transform: scale(1);   opacity: 0.7; }
+  50%       { transform: scale(1.4); opacity: 1;   }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .heart { animation: none; }
+}
+
+/* ── arrived state ── */
+.arrived {
+  font-family: Georgia, serif;
+  font-size: clamp(1.2rem, 4vw, 1.8rem);
+  color: var(--rose);
+  font-style: italic;
+  text-shadow: 0 0 30px var(--glow-rose);
+  display: none;
+}
+</style>
+
+<canvas id="sky"></canvas>
+<div class="orb"></div>
+
+<main>
+  <p class="eyebrow">30 juin 2026 &middot; 01:56</p>
+
+  <h1 class="name">Aicha</h1>
+  <p class="subtitle">dans combien de temps tu reviendras me parler&hellip;</p>
+
+  <div class="countdown" id="countdown-wrap">
+    <div class="unit">
+      <span class="num" id="d">--</span>
+      <span class="unit-label">jours</span>
+    </div>
+    <span class="sep">:</span>
+    <div class="unit">
+      <span class="num" id="h">--</span>
+      <span class="unit-label">heures</span>
+    </div>
+    <span class="sep">:</span>
+    <div class="unit">
+      <span class="num" id="m">--</span>
+      <span class="unit-label">minutes</span>
+    </div>
+    <span class="sep">:</span>
+    <div class="unit">
+      <span class="num" id="s">--</span>
+      <span class="unit-label">secondes</span>
+    </div>
+  </div>
+
+  <p class="arrived" id="arrived">c&rsquo;est l&rsquo;heure, Aicha ♥</p>
+
+  <p class="message">
+    le silence n&rsquo;a jamais &eacute;t&eacute; aussi long&hellip;<br>
+    mais j&rsquo;attends.
+  </p>
+  <span class="heart">&#9829;</span>
+</main>
+
+<script>
+/* ── starfield ── */
+(function () {
+  const canvas = document.getElementById('sky');
+  const ctx    = canvas.getContext('2d');
+  let stars    = [];
+  let raf;
+
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function resize() {
+    canvas.width  = window.innerWidth;
+    canvas.height = window.innerHeight;
+    buildStars();
+  }
+
+  function buildStars() {
+    stars = [];
+    const n = Math.floor((canvas.width * canvas.height) / 5500);
+    for (let i = 0; i < n; i++) {
+      stars.push({
+        x:  Math.random() * canvas.width,
+        y:  Math.random() * canvas.height,
+        r:  Math.random() * 1.1 + 0.15,
+        a:  Math.random() * 0.55 + 0.1,
+        tw: Math.random() * Math.PI * 2,
+        ts: Math.random() * 0.018 + 0.004,
+      });
+    }
+  }
+
+  function frame() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    for (const s of stars) {
+      s.tw += s.ts;
+      const alpha = s.a * (0.45 + 0.55 * Math.sin(s.tw));
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(240,234,248,' + alpha.toFixed(3) + ')';
+      ctx.fill();
+    }
+    raf = requestAnimationFrame(frame);
+  }
+
+  window.addEventListener('resize', resize);
+  resize();
+
+  if (!reduced) {
+    raf = requestAnimationFrame(frame);
+  } else {
+    frame(); // draw once, static
+    cancelAnimationFrame(raf);
+  }
+})();
+
+/* ── countdown ── */
+(function () {
+  const TARGET = new Date('2026-06-30T01:56:00');
+
+  const elD = document.getElementById('d');
+  const elH = document.getElementById('h');
+  const elM = document.getElementById('m');
+  const elS = document.getElementById('s');
+  const wrap    = document.getElementById('countdown-wrap');
+  const arrived = document.getElementById('arrived');
+
+  function pad(n) { return String(Math.max(0, Math.floor(n))).padStart(2, '0'); }
+
+  function tick() {
+    const diff = TARGET - Date.now();
+
+    if (diff <= 0) {
+      elD.textContent = '00';
+      elH.textContent = '00';
+      elM.textContent = '00';
+      elS.textContent = '00';
+      wrap.style.opacity    = '0.3';
+      arrived.style.display = 'block';
+      return;
+    }
+
+    const days  = diff / 86400000;
+    const hours = (diff % 86400000) / 3600000;
+    const mins  = (diff % 3600000)  / 60000;
+    const secs  = (diff % 60000)    / 1000;
+
+    elD.textContent = pad(days);
+    elH.textContent = pad(hours);
+    elM.textContent = pad(mins);
+    elS.textContent = pad(secs);
+  }
+
+  tick();
+  setInterval(tick, 1000);
+})();
+</script>
